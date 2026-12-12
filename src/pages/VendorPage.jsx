@@ -1,33 +1,28 @@
 import { Link, useParams, useSearchParams } from "react-router";
-import { useVendors } from "../hooks/useVendors.js";
+import { useVendor } from "../hooks/useVendor.js";
 import { useAuth } from "../hooks/useAuth.js";
 import { useLocalStorage } from "../hooks/useLocalStorage.js";
 import MenuList from "../components/MenuList.jsx";
 import CategoryFilter from "../components/CategoryFilter.jsx";
 import { Loading, ErrorMessage } from "../components/Status.jsx";
 
-// The menu and the category filter. It is its own component so VendorPage can
-// remount it (key=...) when the user changes. That makes useLocalStorage read
-// the new user's saved category instead of keeping the old one.
-function VendorMenu({ vendor }) {
-  const { user } = useAuth();
+function VendorContent({ user }) {
+  const { id } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const [savedCategory, setSavedCategory] = useLocalStorage(
     "ce-category-" + (user ? user.uid : "guest"),
     "All",
   );
 
-  const categories = [
-    "All",
-    ...new Set(vendor.menu.map((item) => item.category)),
-  ];
-
   // The URL wins (a shared link), then the user's saved choice, then All.
-  let selectedCategory = searchParams.get("cat") ?? savedCategory;
-  if (!categories.includes(selectedCategory)) selectedCategory = "All";
+  const wantedCategory = searchParams.get("cat") ?? savedCategory;
+  const { vendor, menu, allMenu, activeCategory, loading, error } = useVendor(
+    id,
+    wantedCategory,
+  );
 
   function handleSelectCategory(category) {
-    if (user) setSavedCategory(category); // guests: nothing is saved
+    if (user) setSavedCategory(category);
     if (category === "All") {
       setSearchParams({});
     } else {
@@ -35,34 +30,11 @@ function VendorMenu({ vendor }) {
     }
   }
 
-  const visibleItems =
-    selectedCategory === "All"
-      ? vendor.menu
-      : vendor.menu.filter((item) => item.category === selectedCategory);
-
-  return (
-    <>
-      <CategoryFilter
-        categories={categories}
-        active={selectedCategory}
-        onSelect={handleSelectCategory}
-      />
-      <MenuList items={visibleItems} />
-    </>
-  );
-}
-
-function VendorPage() {
-  const { id } = useParams();
-  const { vendors, loading, error, reload } = useVendors();
-  const { user, loading: authLoading } = useAuth();
-
-  // Wait for Firebase too, or we could read the guest's value by mistake.
-  if (loading || authLoading) return <Loading />;
-  if (error) return <ErrorMessage message={error} onRetry={reload} />;
-
-  const vendor = vendors.find((v) => v.id === id);
-
+  if (loading) return <Loading />;
+  if (error)
+    return (
+      <ErrorMessage message={error} onRetry={() => window.location.reload()} />
+    );
   if (!vendor) {
     return (
       <section>
@@ -74,6 +46,10 @@ function VendorPage() {
     );
   }
 
+  const categories = ["All", ...new Set(allMenu.map((item) => item.category))];
+  // Each cart line must know its vendor, so orders can be split per vendor.
+  const items = menu.map((item) => ({ ...item, vendorName: vendor.name }));
+
   return (
     <section>
       <p>
@@ -83,8 +59,20 @@ function VendorPage() {
       <p className="muted">
         {vendor.location} · {vendor.openHours}
       </p>
-      <VendorMenu key={user ? user.uid : "guest"} vendor={vendor} />
+      <CategoryFilter
+        categories={categories}
+        active={activeCategory}
+        onSelect={handleSelectCategory}
+      />
+      <MenuList items={items} />
     </section>
   );
+}
+
+function VendorPage() {
+  const { user, loading } = useAuth();
+  if (loading) return <Loading />;
+  // key = remount when the user changes, so the saved category is read again
+  return <VendorContent key={user ? user.uid : "guest"} user={user} />;
 }
 export default VendorPage;

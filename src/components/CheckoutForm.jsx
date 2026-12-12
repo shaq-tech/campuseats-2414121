@@ -20,9 +20,9 @@ function validate(values) {
     errors.pickupTime = "Pickup must be between 7:00 am and 10:00 pm.";
   return errors;
 }
-function CheckoutForm({ onPlaceOrder }) {
+function CheckoutForm({ defaultName = "", onPlaceOrder }) {
   const [values, setValues] = useState({
-    name: "",
+    name: defaultName,
     mahallah: "",
     pickupTime: "",
   });

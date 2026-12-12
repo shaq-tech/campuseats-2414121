@@ -37,3 +37,10 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I asked for: help going through the Week 5 lab step by step: connecting Firebase, the auth context, login and register pages, protected routes, and my feature (remember the category per user).
 - What I kept, changed or rejected, and why: kept the labsheet code and read it. For my feature I kept the key ce-category-<uid> as the labsheet says. Skipped the Part A code-along because of time.
 - One thing the AI got wrong and how I fixed it: it jumped ahead to the next step while I was still on the one before, and it got confusing. I told it where I really was and it went back.
+
+## Week 6
+
+- Tool(s): Claude
+- What I asked for: help going through the Week 6 lab step by step: Firestore setup and seeding, live menus and orders, placing, changing and cancelling orders, and my feature (category filter in the query).
+- What I kept, changed or rejected, and why: kept the labsheet code and read it. In VendorPage I kept my own category filter and saved category from the earlier weeks instead of the plain labsheet version. In useVendors I moved the loading and error reset out of the effect into reload() so lint passes. Skipped the Part A code-along.
+- One thing the AI got wrong and how I fixed it: for the seedDemoData error its first guesses were a missing export or an old cached file. The real cause was in the F12 console: firebase.js did not export db. I added the export const db line.
