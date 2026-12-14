@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useVendor } from "../hooks/useVendor.js";
 import { useAuth } from "../hooks/useAuth.js";
@@ -5,6 +6,7 @@ import { useLocalStorage } from "../hooks/useLocalStorage.js";
 import MenuList from "../components/MenuList.jsx";
 import CategoryFilter from "../components/CategoryFilter.jsx";
 import { Loading, ErrorMessage } from "../components/Status.jsx";
+import { getCategories } from "../features.js";
 
 function VendorContent({ user }) {
   const { id } = useParams();
@@ -20,6 +22,8 @@ function VendorContent({ user }) {
     id,
     wantedCategory,
   );
+  // Hooks must stay above the early returns below.
+  const categories = useMemo(() => getCategories(allMenu), [allMenu]);
 
   function handleSelectCategory(category) {
     if (user) setSavedCategory(category);
@@ -46,7 +50,6 @@ function VendorContent({ user }) {
     );
   }
 
-  const categories = ["All", ...new Set(allMenu.map((item) => item.category))];
   // Each cart line must know its vendor, so orders can be split per vendor.
   const items = menu.map((item) => ({
     ...item,

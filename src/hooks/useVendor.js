@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { subscribeToVendor, subscribeToMenu } from "../services/vendors.js";
+import { resolveCategory } from "../features.js";
 
 // One vendor plus its menu, all live.
 // The category filter runs INSIDE the Firestore query: a new category = a new query.
@@ -24,11 +25,7 @@ export function useVendor(vendorId, category = "All") {
   }, [vendorId]);
 
   // A saved or shared category this shop doesn't sell falls back to All.
-  const known =
-    category === "All" ||
-    allMenu.length === 0 ||
-    allMenu.some((item) => item.category === category);
-  const activeCategory = known ? category : "All";
+  const activeCategory = resolveCategory(category, allMenu);
 
   // The menu we show. When activeCategory changes, the old listener stops
   // and a new query starts.
