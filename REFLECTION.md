@@ -64,3 +64,17 @@ Orders: the student who made the order, the shop owner and the admin can read it
 **3. Why hiding the buttons in React is not enough**
 
 Hiding a button only changes what I see in my own browser. The Firebase keys and the project are inside the page, so anyone can press F12 and call updateDoc on a menu item without using my buttons at all. React never gets a say in that. What really stops it is the security rules, because Google checks them on its own server for every read and write. When a student tries to change a menu price the rule sees that they are not the owner or admin, and the answer is permission-denied.
+
+## Week 8
+
+**1. My tests**
+
+I have 14 tests in 4 files, and they all run with npm run test:run. validation.test.js tests validateCheckout: a complete order gives no errors, empty fields give all three errors, and a pickup time of 23:15 is rejected. It would catch a bug where the opening hours change or a field check is forgotten, so a bad order reaches Firestore. MenuItemCard.test.jsx renders the card and checks the name, the price with two decimals, that clicking Add to cart calls onAdd with the item, and that a sold out item has a disabled button. It would catch a wrong price format or a sold out item that can still be added. ProtectedRoute.test.jsx mocks useAuth and checks that a guest is sent to the login page and a signed in user sees the page. It would catch a bug where a guest can open the orders page. features.test.js tests my category functions: All comes first with each category once, an unknown category falls back to All, and the wanted category is kept while the menu is still loading. It would catch my filter showing an empty menu when a saved category does not exist in a shop.
+
+**2. My deployment**
+
+I installed firebase-tools, ran firebase login, ran npm run build, and then firebase init hosting with my existing project campuseats-2414121, the public directory dist, single page app yes, GitHub no, and no overwrite of index.html. I added the rewrites line and the firestore rules line to firebase.json, added a deploy script to package.json (npm run build && firebase deploy), and ran npm run deploy. My live URL is https://campuseats-2414121.web.app. The problem I hit: after firebase init hosting, git status showed a stray folder called (dist) with brackets, which I think came from typing the public directory with brackets. I deleted it and made sure firebase.json says "dist". I checked the site on my phone and /orders loads directly, which works because of the rewrite in firebase.json.
+
+**3. One decision I would change**
+
+I saved each user's remembered category in localStorage under ce-category-<uid>. It works, but it only lives in that one browser, so when a student logs in on another device it starts at All again. I would save it in the user's profile document in Firestore (users/{uid}) instead, so it follows the user everywhere. The security rules already let a user update their own profile as long as the role stays the same, so it would be a small change.
